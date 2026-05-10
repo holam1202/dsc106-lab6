@@ -187,14 +187,6 @@ function renderScatterPlot(commits) {
     .domain([0, 24])
     .range([usableArea.bottom, usableArea.top]);
 
-  const xAxis = d3.axisBottom(xScale);
-
-  const yAxis = d3
-    .axisLeft(yScale)
-    .tickFormat(
-      (d) => String(d % 24).padStart(2, '0') + ':00'
-    );
-
   svg
     .append('g')
     .attr('class', 'gridlines')
@@ -208,19 +200,19 @@ function renderScatterPlot(commits) {
 
   svg
     .append('g')
-    .attr(
-      'transform',
-      `translate(0, ${usableArea.bottom})`
-    )
-    .call(xAxis);
+    .attr('transform', `translate(0, ${usableArea.bottom})`)
+    .call(d3.axisBottom(xScale));
 
   svg
     .append('g')
-    .attr(
-      'transform',
-      `translate(${usableArea.left}, 0)`
-    )
-    .call(yAxis);
+    .attr('transform', `translate(${usableArea.left}, 0)`)
+    .call(
+      d3
+        .axisLeft(yScale)
+        .tickFormat(
+          (d) => String(d % 24).padStart(2, '0') + ':00'
+        )
+    );
 
   const [minLines, maxLines] = d3.extent(
     commits,
@@ -255,6 +247,9 @@ function renderScatterPlot(commits) {
       updateTooltipVisibility(true);
       updateTooltipPosition(event);
     })
+    .on('mousemove', (event) => {
+      updateTooltipPosition(event);
+    })
     .on('mouseleave', (event) => {
       d3.select(event.currentTarget).style('fill-opacity', 0.7);
 
@@ -272,7 +267,17 @@ function renderScatterPlot(commits) {
     renderLanguageBreakdown(selection);
   }
 
-  svg.call(d3.brush().on('start brush end', brushed));
+  const brush = d3
+    .brush()
+    .extent([
+      [usableArea.left, usableArea.top],
+      [usableArea.right, usableArea.bottom],
+    ])
+    .on('start brush end', brushed);
+
+  svg.append('g').attr('class', 'brush').call(brush);
+
+  dots.raise();
 }
 
 const data = await loadData();

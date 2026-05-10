@@ -86,3 +86,17 @@ body {
     stroke-opacity: 0.7;
     stroke-dasharray: 5 3;
   }
+
+  .brush .overlay {
+    pointer-events: all;
+  }
+  
+  .dots {
+    pointer-events: all;
+  }
+  
+  circle.selected {
+    fill: #ff6b6b;
+    stroke: black;
+    stroke-width: 2px;
+  }
